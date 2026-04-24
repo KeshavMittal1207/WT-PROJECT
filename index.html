@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Hostel & Campus Facility Management System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+:root{--bg:#0a0e1a;--surface:#111827;--card:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--accent3:#10b981;--danger:#ef4444;--warning:#f59e0b;--text:#e2e8f0;--muted:#64748b;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* LOGIN */
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 20% 50%,#0d1f3c,#0a0e1a 60%),radial-gradient(ellipse at 80% 20%,#1a0a2e,transparent 50%);position:relative}
+#loginScreen::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(0,212,255,.03) 60px,rgba(0,212,255,.03) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(0,212,255,.03) 60px,rgba(0,212,255,.03) 61px);pointer-events:none}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:48px 40px;width:420px;box-shadow:0 0 60px rgba(0,212,255,.08);animation:fadeUp .5s ease}
+.login-logo{text-align:center;margin-bottom:28px}.login-logo .icon{font-size:48px;margin-bottom:10px}
+.login-logo h1{font-size:22px;font-weight:800;color:var(--accent)}.login-logo p{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:4px}
+.role-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:22px;background:var(--bg);padding:4px;border-radius:10px}
+.role-tab{padding:8px 4px;border:none;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:11px;font-weight:600;border-radius:7px;cursor:pointer;transition:all .2s;text-align:center}
+.role-tab.active{background:var(--accent);color:#000}
+.inp-group{margin-bottom:14px}.inp-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-family:'Space Mono',monospace}
+.inp-group input,.inp-group select,.inp-group textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-family:'Syne',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.inp-group input:focus,.inp-group select:focus,.inp-group textarea:focus{border-color:var(--accent)}
+.inp-group select option{background:var(--surface)}.inp-group textarea{resize:vertical;min-height:80px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--accent);color:#000;width:100%;justify-content:center}.btn-primary:hover{background:#00b8d9}
+.btn-sm{padding:7px 13px;font-size:12px}.btn-success{background:var(--accent3);color:#fff}.btn-danger{background:var(--danger);color:#fff}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-purple{background:var(--accent2);color:#fff}
+/* LAYOUT */
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:18px 0}
+.sidebar-logo{padding:0 18px 18px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.sidebar-logo span{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;display:block;margin-top:3px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 18px;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}.nav-item.active{color:var(--accent);background:rgba(0,212,255,.05);border-left-color:var(--accent)}
+.nav-item .ni{width:18px;text-align:center;font-size:15px}
+.sidebar-footer{margin-top:auto;padding:14px 18px;border-top:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:9px 11px;margin-bottom:9px}
+.user-avatar{width:32px;height:32px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+.user-info{flex:1;min-width:0}.user-info .name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-info .role{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}
+.main{margin-left:240px;min-height:100vh;padding:28px}
+.page-header{margin-bottom:24px}.page-header h2{font-size:24px;font-weight:800}.page-header p{color:var(--muted);font-size:13px;margin-top:3px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.blue::before{background:var(--accent)}.stat-card.purple::before{background:var(--accent2)}
+.stat-card.green::before{background:var(--accent3)}.stat-card.red::before{background:var(--danger)}
+.stat-label{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:7px}
+.stat-value{font-size:30px;font-weight:800}.stat-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.stat-icon{position:absolute;right:14px;top:14px;font-size:26px;opacity:.12}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-header h3{font-size:14px;font-weight:700}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 11px;font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px}
+td{padding:11px 11px;border-bottom:1px solid rgba(255,255,255,.04)}
+tr:last-child td{border-bottom:none}tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Space Mono',monospace;text-transform:uppercase}
+.badge-open{background:rgba(0,212,255,.15);color:var(--accent)}.badge-progress{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-resolved{background:rgba(16,185,129,.15);color:var(--accent3)}.badge-critical{background:rgba(239,68,68,.15);color:var(--danger)}
+.badge-high{background:rgba(245,158,11,.15);color:var(--warning)}.badge-medium{background:rgba(124,58,237,.15);color:#a78bfa}
+.badge-low{background:rgba(100,116,139,.15);color:var(--muted)}.badge-assigned{background:rgba(124,58,237,.15);color:#a78bfa}
+.badge-closed{background:rgba(100,116,139,.15);color:var(--muted)}.badge-available{background:rgba(16,185,129,.15);color:var(--accent3)}
+.badge-occupied{background:rgba(239,68,68,.15);color:var(--danger)}.badge-maintenance{background:rgba(245,158,11,.15);color:var(--warning)}
+.badge-good{background:rgba(16,185,129,.15);color:var(--accent3)}.badge-damaged{background:rgba(239,68,68,.15);color:var(--danger)}
+.badge-missing{background:rgba(245,158,11,.15);color:var(--warning)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:999;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;width:520px;max-width:95vw;max-height:85vh;overflow-y:auto;animation:fadeUp .25s ease}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:18px}.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.ai-result{background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(0,212,255,.1));border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:13px 15px;margin:14px 0;display:none}
+.ai-result .ai-label{font-size:10px;font-family:'Space Mono',monospace;color:var(--accent);margin-bottom:7px}
+.ai-result-row{display:flex;gap:10px}.ai-chip{background:rgba(0,0,0,.3);border-radius:6px;padding:6px 11px;font-size:13px}
+.ai-chip small{display:block;font-size:9px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:2px}
+.chatbot-btn{position:fixed;bottom:26px;right:26px;width:54px;height:54px;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:50%;font-size:22px;cursor:pointer;box-shadow:0 4px 24px rgba(0,212,255,.3);z-index:200;transition:transform .2s}
+.chatbot-btn:hover{transform:scale(1.08)}
+.chatbot-window{display:none;position:fixed;bottom:92px;right:26px;width:330px;height:450px;background:var(--surface);border:1px solid var(--border);border-radius:16px;flex-direction:column;z-index:200;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+.chatbot-window.open{display:flex}
+.chat-header{padding:13px 15px;background:linear-gradient(90deg,var(--accent2),var(--accent));display:flex;align-items:center;gap:10px}
+.chat-header h4{font-size:13px;font-weight:700;color:#fff}.chat-header small{font-size:10px;color:rgba(255,255,255,.7)}
+.chat-messages{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px}
+.chat-msg{max-width:82%;padding:9px 11px;border-radius:10px;font-size:12px;line-height:1.45}
+.chat-msg.bot{background:var(--card);align-self:flex-start;border-bottom-left-radius:3px}
+.chat-msg.user{background:var(--accent2);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.chat-msg .msg-time{font-size:9px;color:var(--muted);margin-top:3px;font-family:'Space Mono',monospace}
+.chat-input-row{display:flex;gap:7px;padding:11px;border-top:1px solid var(--border)}
+.chat-input-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;outline:none}
+.chat-input-row button{background:var(--accent);border:none;border-radius:8px;padding:8px 12px;color:#000;cursor:pointer;font-size:15px;font-weight:700}
+.qr{display:inline-block;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:4px 10px;font-size:10px;color:var(--accent);cursor:pointer;margin:3px 3px 0 0}
+.qr:hover{background:rgba(0,212,255,.2)}
+.filter-row{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.filter-row select,.filter-row input{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text);font-family:'Syne',sans-serif;font-size:12px;outline:none}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:9px}
+.room-tile{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 9px;text-align:center;cursor:pointer;transition:all .2s}
+.room-tile:hover{border-color:var(--accent)}.room-tile.available{border-left:3px solid var(--accent3)}
+.room-tile.occupied{border-left:3px solid var(--danger)}.room-tile.under_maintenance{border-left:3px solid var(--warning)}
+.room-tile .room-no{font-size:17px;font-weight:800}.room-tile .room-type{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:2px}
+.room-tile .room-occ{font-size:10px;margin-top:5px;color:var(--muted)}
+.alert-banner{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:11px 15px;font-size:13px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+.info-row:last-child{border-bottom:none}.info-row span:first-child{color:var(--muted)}
+.timeline{position:relative;padding-left:22px}.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:14px}.tl-item::before{content:'';position:absolute;left:-19px;top:5px;width:9px;height:9px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.tl-item .tl-time{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace}.tl-item .tl-text{font-size:12px;margin-top:2px}
+.tag{display:inline-block;background:var(--border);border-radius:4px;padding:2px 7px;font-size:10px;font-family:'Space Mono',monospace}
+.loading{color:var(--muted);font-size:13px;text-align:center;padding:20px;font-family:'Space Mono',monospace}
+.hint{font-size:10px;color:var(--muted);margin-top:3px;font-family:'Space Mono',monospace}
+#notifBadge{background:var(--danger);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page{display:none;animation:fadeUp .3s ease}.page.active{display:block}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🏛️</div>
+      <h1>SmartHostel CMS</h1>
+      <p>ADGITM · Dr. Akhilesh Das Gupta Institute</p>
+    </div>
+    <div class="role-tabs" id="roleTabs">
+      <button class="role-tab active" onclick="setRole('student',this)">Student</button>
+      <button class="role-tab" onclick="setRole('warden',this)">Warden</button>
+      <button class="role-tab" onclick="setRole('maintenance',this)">Staff</button>
+      <button class="role-tab" onclick="setRole('admin',this)">Admin</button>
+    </div>
+    <div class="inp-group"><label>EMAIL</label>
+      <input type="email" id="loginEmail" placeholder="user@adgitm.ac.in">
+    </div>
+    <div class="inp-group"><label>PASSWORD</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">Sign In →</button>
+    <div id="loginError" style="color:var(--danger);font-size:12px;text-align:center;margin-top:10px;display:none"></div>
+    <p style="text-align:center;font-size:10px;color:var(--muted);margin-top:12px;font-family:'Space Mono',monospace">Demo password: <strong>demo1234</strong> for all accounts</p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div style="font-size:19px;font-weight:800;color:var(--accent)">🏛️ SmartHostel</div>
+      <span id="sidebarRole">PORTAL</span>
+    </div>
+    <div id="navItems"></div>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-info">
+          <div class="name" id="userName">User</div>
+          <div class="role" id="userRoleLabel">Role</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="logout()">⬅ Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h2>Dashboard</h2><p id="dashSubtitle">Welcome back!</p></div>
+      <div id="slaAlerts"></div>
+      <div class="stats-row" id="dashStats">
+        <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-label">MY COMPLAINTS</div><div class="stat-value" id="st-total">—</div></div>
+        <div class="stat-card red"><div class="stat-icon">🚨</div><div class="stat-label">CRITICAL OPEN</div><div class="stat-value" id="st-critical">—</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">RESOLVED</div><div class="stat-value" id="st-resolved">—</div></div>
+        <div class="stat-card purple"><div class="stat-icon">⏱️</div><div class="stat-label">AVG RESOLUTION</div><div class="stat-value" id="st-avg">—</div><div class="stat-sub">hours</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Recent Complaints</h3>
+            <button class="btn btn-sm btn-primary" onclick="navTo('complaints')">+ New</button>
+          </div>
+          <div id="dashComplaintsBody"><div class="loading">Loading…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Notifications</h3>
+            <button class="btn btn-sm btn-outline" onclick="markNotifRead()">Mark all read</button>
+          </div>
+          <div id="notifList"><div class="loading">Loading…</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div class="page" id="page-complaints">
+      <div class="page-header"><h2>Complaints</h2><p>Register and track facility issues</p></div>
+      <div class="card" id="complaintFormCard">
+        <div class="card-header"><h3>Register New Complaint</h3><span class="tag">AI-Powered</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="inp-group"><label>ISSUE TITLE</label>
+            <input type="text" id="cTitle" placeholder="e.g. Water leaking from ceiling" oninput="scheduleAI()">
+          </div>
+          <div class="inp-group"><label>ROOM</label>
+            <select id="cRoom"><option value="">-- Select Room --</option></select>
+          </div>
+        </div>
+        <div class="inp-group"><label>DESCRIPTION</label>
+          <textarea id="cDesc" rows="3" placeholder="Describe the issue in detail…" oninput="scheduleAI()"></textarea>
+          <div class="hint">AI auto-detects category & priority as you type.</div>
+        </div>
+        <div class="ai-result" id="aiResult">
+          <div class="ai-label">🤖 AI ANALYSIS</div>
+          <div class="ai-result-row">
+            <div class="ai-chip"><small>CATEGORY</small><span id="aiCat">—</span></div>
+            <div class="ai-chip"><small>PRIORITY</small><span id="aiPri">—</span></div>
+            <div class="ai-chip"><small>CONFIDENCE</small><span id="aiConf">—</span></div>
+          </div>
+        </div>
+        <div style="display:none" id="complaintFormStudentOnly">
+          <button class="btn btn-primary" style="width:auto" id="submitBtn" onclick="submitComplaint()">Submit Complaint →</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>All Complaints</h3></div>
+        <div class="filter-row">
+          <select id="fStatus" onchange="loadComplaints()"><option value="">All Status</option><option>open</option><option>assigned</option><option>in_progress</option><option>resolved</option><option>closed</option></select>
+          <select id="fPriority" onchange="loadComplaints()"><option value="">All Priority</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select>
+        </div>
+        <div id="complaintsBody"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- ROOMS -->
+    <div class="page" id="page-rooms">
+      <div class="page-header"><h2>Room Management</h2><p>View and manage hostel rooms</p></div>
+      <div class="stats-row">
+        <div class="stat-card green"><div class="stat-icon">🟢</div><div class="stat-label">AVAILABLE</div><div class="stat-value" id="r-avail">—</div></div>
+        <div class="stat-card red"><div class="stat-icon">🔴</div><div class="stat-label">OCCUPIED</div><div class="stat-value" id="r-occ">—</div></div>
+        <div class="stat-card purple"><div class="stat-icon">🔧</div><div class="stat-label">MAINTENANCE</div><div class="stat-value" id="r-maint">—</div></div>
+        <div class="stat-card blue"><div class="stat-icon">🏠</div><div class="stat-label">TOTAL</div><div class="stat-value" id="r-total">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h3>Room Map</h3>
+            <div style="display:flex;gap:10px;font-size:11px;color:var(--muted)">
+              <span style="color:var(--accent3)">● Available</span>
+              <span style="color:var(--danger)">● Occupied</span>
+              <span style="color:var(--warning)">● Maintenance</span>
+            </div>
+          </div>
+          <div class="room-grid" id="roomGrid"><div class="loading">Loading…</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Occupancy by Block</h3></div>
+          <canvas id="occupancyChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="card" id="allocateCard" style="display:none">
+        <div class="card-header"><h3>Allocate Room</h3></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="inp-group"><label>STUDENT ROLL NO.</label><input type="text" id="allocRoll" placeholder="05815602723"></div>
+          <div class="inp-group"><label>ROOM</label><select id="allocRoom"><option value="">-- Select --</option></select></div>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="allocateRoom()">Allocate Room</button>
+      </div>
+    </div>
+
+    <!-- MAINTENANCE -->
+    <div class="page" id="page-maintenance">
+      <div class="page-header"><h2>Maintenance Tasks</h2><p>Work orders and resolution tracking</p></div>
+      <div class="stats-row">
+        <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-label">OPEN</div><div class="stat-value" id="m-open">—</div></div>
+        <div class="stat-card purple"><div class="stat-icon">⚙️</div><div class="stat-label">IN PROGRESS</div><div class="stat-value" id="m-inprog">—</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">COMPLETED</div><div class="stat-value" id="m-done">—</div></div>
+        <div class="stat-card red"><div class="stat-icon">🚨</div><div class="stat-label">CANCELLED</div><div class="stat-value" id="m-cancel">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Work Orders</h3></div>
+        <div class="filter-row">
+          <select id="fTaskStatus" onchange="loadTasks()"><option value="">All Status</option><option>open</option><option>assigned</option><option>in_progress</option><option>completed</option></select>
+        </div>
+        <div id="tasksBody"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="page" id="page-admin">
+      <div class="page-header"><h2>Admin Dashboard</h2><p>System-wide analytics and KPIs</p></div>
+      <div id="slaPanel"></div>
+      <div class="stats-row">
+        <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-label">TOTAL COMPLAINTS</div><div class="stat-value" id="a-total">—</div></div>
+        <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-label">RESOLVED</div><div class="stat-value" id="a-resolved">—</div></div>
+        <div class="stat-card purple"><div class="stat-icon">⏱️</div><div class="stat-label">AVG RESOLUTION</div><div class="stat-value" id="a-avg">—</div><div class="stat-sub">hours</div></div>
+        <div class="stat-card red"><div class="stat-icon">🏠</div><div class="stat-label">OCCUPANCY</div><div class="stat-value" id="a-occ">—</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><h3>Category Distribution</h3></div><canvas id="catChart" height="220"></canvas></div>
+        <div class="card"><div class="card-header"><h3>Weekly Complaint Volume</h3></div><canvas id="volChart" height="220"></canvas></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><h3>Resolution Time Trend (days)</h3></div><canvas id="resChart" height="200"></canvas></div>
+        <div class="card"><div class="card-header"><h3>Task Status Breakdown</h3></div><canvas id="taskChart" height="200"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ASSETS -->
+    <div class="page" id="page-assets">
+      <div class="page-header"><h2>Asset Inventory</h2><p>Track and audit campus assets</p></div>
+      <div class="card">
+        <div class="card-header"><h3>Asset Registry</h3>
+          <button class="btn btn-sm btn-primary" onclick="openModal('addAssetModal')">+ Add Asset</button>
+        </div>
+        <div class="filter-row">
+          <select id="fAssetCond" onchange="loadAssets()"><option value="">All Conditions</option><option>good</option><option>damaged</option><option>missing</option></select>
+        </div>
+        <div id="assetsBody"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="page-header"><h2>User Management</h2><p>Manage roles and access</p></div>
+      <div class="card">
+        <div class="card-header"><h3>All Users</h3>
+          <button class="btn btn-sm btn-primary" onclick="openModal('addUserModal')">+ Add User</button>
+        </div>
+        <div id="usersBody"><div class="loading">Loading…</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h3>Complaint Details</h3>
+    <div id="detailContent"></div>
+    <div class="modal-footer" id="detailActions"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addAssetModal">
+  <div class="modal">
+    <h3>Add New Asset</h3>
+    <div class="inp-group"><label>ASSET NAME</label><input type="text" id="assetName" placeholder="e.g. Ceiling Fan"></div>
+    <div class="inp-group"><label>CATEGORY</label>
+      <select id="assetCat"><option>Electrical</option><option>Furniture</option><option>Plumbing</option><option>Network</option><option>Appliance</option><option>Security</option></select>
+    </div>
+    <div class="inp-group"><label>ROOM</label><select id="assetRoom"><option value="">Loading…</option></select></div>
+    <div class="inp-group"><label>CONDITION</label><select id="assetCond"><option value="good">Good</option><option value="damaged">Damaged</option><option value="missing">Missing</option></select></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addAssetModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addAsset()">Add Asset</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <h3>Add New User</h3>
+    <div class="inp-group"><label>FULL NAME</label><input type="text" id="uName" placeholder="e.g. Rahul Sharma"></div>
+    <div class="inp-group"><label>EMAIL</label><input type="email" id="uEmail" placeholder="user@adgitm.ac.in"></div>
+    <div class="inp-group"><label>PASSWORD</label><input type="password" id="uPass" placeholder="Min 8 chars"></div>
+    <div class="inp-group"><label>ROLE</label>
+      <select id="uRole"><option value="student">Student</option><option value="warden">Warden</option><option value="maintenance">Maintenance</option><option value="admin">Admin</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('addUserModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="addUser()">Create User</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="updateTaskModal">
+  <div class="modal">
+    <h3>Update Task Status</h3>
+    <div class="inp-group"><label>NEW STATUS</label>
+      <select id="taskNewStatus">
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="inp-group"><label>REMARKS</label><textarea id="taskRemarks" rows="3" placeholder="Work done, parts used…"></textarea></div>
+    <input type="hidden" id="taskUpdateId">
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-sm" onclick="closeModal('updateTaskModal')">Cancel</button>
+      <button class="btn btn-primary btn-sm" onclick="doUpdateTask()">Update Task</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent3);color:#fff;padding:11px 22px;border-radius:30px;font-weight:700;font-size:12px;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap"></div>
+
+<!-- CHATBOT -->
+<button class="chatbot-btn" onclick="toggleChat()" title="HostelBot AI">🤖</button>
+<div class="chatbot-window" id="chatWindow">
+  <div class="chat-header">
+    <div><h4>🤖 HostelBot AI</h4><small>Connected to live database</small></div>
+    <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;margin-left:auto">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg bot">
+      Hi! I'm HostelBot. Ask me about complaints, rooms, or policies!
+      <div style="margin-top:7px">
+        <span class="qr" onclick="qr('my complaints')">My complaints</span>
+        <span class="qr" onclick="qr('available rooms')">Room availability</span>
+        <span class="qr" onclick="qr('how to register')">How to register</span>
+      </div>
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Ask anything…">
+    <button id="chatSendBtn" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  CONFIG — adjust BASE_URL for XAMPP
+// ══════════════════════════════════════
+const BASE_URL = 'http://localhost/hostel';  // XAMPP default path
+
+// ── State ─────────────────────────────
+let TOKEN = null, CURRENT_USER = null;
+let aiTimer = null, charts = {};
+
+// ── Nav config ─────────────────────────
+const NAV_CFG = {
+  student:     [{id:'dashboard',l:'Dashboard',i:'🏠'},{id:'complaints',l:'Complaints',i:'📋'},{id:'rooms',l:'My Room',i:'🛏️'}],
+  warden:      [{id:'dashboard',l:'Overview',i:'🏠'},{id:'complaints',l:'Complaints',i:'📋'},{id:'rooms',l:'Rooms',i:'🛏️'},{id:'maintenance',l:'Maintenance',i:'🔧'}],
+  maintenance: [{id:'maintenance',l:'My Tasks',i:'🔧'},{id:'complaints',l:'Complaints',i:'📋'}],
+  admin:       [{id:'admin',l:'Dashboard',i:'📊'},{id:'complaints',l:'Complaints',i:'📋'},{id:'rooms',l:'Rooms',i:'🛏️'},{id:'maintenance',l:'Maintenance',i:'🔧'},{id:'assets',l:'Assets',i:'📦'},{id:'users',l:'Users',i:'👥'}],
+};
+
+// ══════════════════════════════════════
+//  API HELPER
+// ══════════════════════════════════════
+async function api(path, method='GET', body=null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type':'application/json', ...(TOKEN ? {'Authorization':'Bearer '+TOKEN} : {}) }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(BASE_URL + path, opts);
+  return res.json();
+}
+
+// ══════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════
+let selectedRole = 'student';
+const DEMO_EMAILS = {student:'keshav@adgitm.ac.in',warden:'warden@adgitm.ac.in',maintenance:'ramesh@adgitm.ac.in',admin:'admin@adgitm.ac.in'};
+
+function setRole(r, el) {
+  selectedRole = r;
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('loginEmail').value = DEMO_EMAILS[r];
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  if (!email || !pass) { showErr('Fill in email and password'); return; }
+
+  const btn = document.getElementById('loginBtn');
+  btn.textContent = 'Signing in…'; btn.disabled = true;
+
+  const res = await api('/api/auth/login.php','POST',{email,password:pass});
+  btn.textContent = 'Sign In →'; btn.disabled = false;
+
+  if (res.status !== 'success') { showErr(res.message || 'Login failed'); return; }
+
+  TOKEN = res.data.token;
+  CURRENT_USER = res.data.user;
+  document.getElementById('loginError').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Set sidebar
+  document.getElementById('sidebarRole').textContent = CURRENT_USER.role.toUpperCase() + ' PORTAL';
+  document.getElementById('userName').textContent = CURRENT_USER.name;
+  document.getElementById('userRoleLabel').textContent = CURRENT_USER.role + ' · ADGITM';
+  document.getElementById('userAvatar').textContent = CURRENT_USER.name[0];
+
+  // Show complaint form only for students
+  document.getElementById('complaintFormStudentOnly').style.display = CURRENT_USER.role === 'student' ? 'block' : 'none';
+  document.getElementById('complaintFormCard').style.display = CURRENT_USER.role === 'student' ? 'block' : 'none';
+  document.getElementById('allocateCard').style.display = ['warden','admin'].includes(CURRENT_USER.role) ? 'block' : 'none';
+
+  buildNav();
+  const first = NAV_CFG[CURRENT_USER.role][0];
+  navTo(first.id);
+  loadRoomSelect();
+}
+
+function showErr(msg) {
+  const e = document.getElementById('loginError');
+  e.textContent = msg; e.style.display = 'block';
+}
+
+async function logout() {
+  await api('/api/auth/logout.php','POST');
+  TOKEN = null; CURRENT_USER = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginPass').value = '';
+}
+
+// ══════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════
+function buildNav() {
+  const items = NAV_CFG[CURRENT_USER.role];
+  document.getElementById('navItems').innerHTML = items.map(n =>
+    `<div class="nav-item" id="nav-${n.id}" onclick="navTo('${n.id}')"><span class="ni">${n.i}</span>${n.l}</div>`
+  ).join('');
+}
+
+function navTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if (page) page.classList.add('active');
+  const nav = document.getElementById('nav-'+id);
+  if (nav) nav.classList.add('active');
+
+  // Load data for page
+  if (id==='dashboard')   loadDashboard();
+  if (id==='complaints')  { loadComplaints(); }
+  if (id==='rooms')       loadRooms();
+  if (id==='maintenance') loadTasks();
+  if (id==='admin')       loadAdminDash();
+  if (id==='assets')      loadAssets();
+  if (id==='users')       loadUsers();
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function badge(val, type='status') {
+  const map = {
+    open:'open', assigned:'assigned', in_progress:'progress', resolved:'resolved', closed:'closed',
+    critical:'critical', high:'high', medium:'medium', low:'low',
+    available:'available', occupied:'occupied', under_maintenance:'maintenance',
+    good:'good', damaged:'damaged', missing:'missing'
+  };
+  const key = (val||'').toLowerCase().replace(' ','_');
+  return `<span class="badge badge-${map[key]||'low'}">${val}</span>`;
+}
+
+function fmt(dt) { return dt ? new Date(dt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'}) : '—'; }
+
+let toastTm;
+function showToast(msg, isErr=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isErr ? 'var(--danger)' : 'var(--accent3)';
+  t.style.opacity='1'; t.style.transform='translateX(-50%) translateY(0)';
+  clearTimeout(toastTm);
+  toastTm = setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(-50%) translateY(20px)'; },2800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ══════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════
+async function loadDashboard() {
+  document.getElementById('dashSubtitle').textContent = 'Welcome back, ' + (CURRENT_USER?.name||'') + '!';
+
+  if (['admin','warden'].includes(CURRENT_USER.role)) {
+    loadAdminDashStats(); return;
+  }
+
+  // Student dashboard
+  const [cRes, nRes] = await Promise.all([
+    api('/api/complaints/index.php'),
+    api('/api/notifications.php')
+  ]);
+
+  if (cRes.status==='success') {
+    const complaints = cRes.data;
+    document.getElementById('st-total').textContent = complaints.length;
+    document.getElementById('st-critical').textContent = complaints.filter(c=>c.priority==='critical'&&c.status!=='resolved'&&c.status!=='closed').length;
+    document.getElementById('st-resolved').textContent = complaints.filter(c=>['resolved','closed'].includes(c.status)).length;
+    document.getElementById('st-avg').textContent = '—';
+
+    // SLA alerts
+    const sla = complaints.filter(c=>c.priority==='critical'&&c.status==='open');
+    document.getElementById('slaAlerts').innerHTML = sla.map(c=>
+      `<div class="alert-banner">⚠️ CRITICAL complaint <strong>#${c.complaint_id}</strong> "${c.title}" is open — escalation triggered.</div>`
+    ).join('');
+
+    // Recent table
+    document.getElementById('dashComplaintsBody').innerHTML = `<table>
+      <thead><tr><th>ID</th><th>Issue</th><th>Status</th><th>Priority</th><th>Date</th></tr></thead>
+      <tbody>${complaints.slice(0,5).map(c=>`<tr>
+        <td><span class="tag">#${c.complaint_id}</span></td>
+        <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+        <td>${badge(c.status)}</td><td>${badge(c.priority)}</td>
+        <td style="font-family:'Space Mono',monospace;font-size:10px">${fmt(c.created_at)}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  // Notifications
+  if (nRes.status==='success') {
+    const notifs = nRes.data;
+    document.getElementById('notifList').innerHTML = notifs.length
+      ? notifs.map(n=>`<div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;">
+          <div style="${n.is_read?'color:var(--muted)':''}">${n.message}</div>
+          <div style="font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:3px">${fmt(n.created_at)}</div>
+        </div>`).join('')
+      : '<div class="loading">No notifications</div>';
+  }
+}
+
+async function loadAdminDashStats() {
+  const r = await api('/api/admin/dashboard.php');
+  if (r.status!=='success') return;
+  const d = r.data;
+  document.getElementById('st-total').textContent   = d.total_complaints;
+  document.getElementById('st-critical').textContent = d.critical_open;
+  document.getElementById('st-resolved').textContent = d.resolved;
+  document.getElementById('st-avg').textContent      = d.avg_resolution_hours;
+
+  // Notifications for warden/admin
+  const nRes = await api('/api/notifications.php');
+  if (nRes.status==='success') {
+    document.getElementById('notifList').innerHTML = nRes.data.slice(0,5).map(n=>`
+      <div style="padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
+        <div>${n.message}</div>
+        <div style="font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:3px">${fmt(n.created_at)}</div>
+      </div>`).join('') || '<div class="loading">No notifications</div>';
+  }
+}
+
+async function markNotifRead() {
+  await api('/api/notifications.php','PUT');
+  loadDashboard();
+  showToast('All notifications marked as read');
+}
+
+// ══════════════════════════════════════
+//  COMPLAINTS
+// ══════════════════════════════════════
+async function loadComplaints() {
+  document.getElementById('complaintsBody').innerHTML = '<div class="loading">Loading…</div>';
+  const status   = document.getElementById('fStatus').value;
+  const priority = document.getElementById('fPriority').value;
+  let qs = [];
+  if (status)   qs.push('status='+status);
+  if (priority) qs.push('priority='+priority);
+  const res = await api('/api/complaints/index.php'+(qs.length?'?'+qs.join('&'):''));
+  if (res.status!=='success') { document.getElementById('complaintsBody').innerHTML = '<div class="loading">Error loading</div>'; return; }
+
+  const rows = res.data.map(c=>`<tr>
+    <td><span class="tag">#${c.complaint_id}</span></td>
+    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.title}</td>
+    <td>${c.category}</td><td>${badge(c.priority)}</td><td>${badge(c.status)}</td>
+    <td style="font-family:'Space Mono',monospace;font-size:10px">${fmt(c.created_at)}</td>
+    <td><button class="btn btn-sm btn-outline" onclick="viewComplaint(${c.complaint_id})">View</button></td>
+  </tr>`).join('');
+
+  document.getElementById('complaintsBody').innerHTML = `<table>
+    <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>${rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No complaints found</td></tr>'}</tbody>
+  </table>`;
+}
+
+async function viewComplaint(id) {
+  const res = await api('/api/complaints/detail.php?id='+id);
+  if (res.status!=='success') { showToast('Failed to load',true); return; }
+  const c = res.data;
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="info-row"><span>ID</span><span class="tag">#${c.complaint_id}</span></div>
+    <div class="info-row"><span>Title</span><strong>${c.title}</strong></div>
+    <div class="info-row"><span>Category</span>${c.category}</div>
+    <div class="info-row"><span>Priority</span>${badge(c.priority)}</div>
+    <div class="info-row"><span>Status</span>${badge(c.status)}</div>
+    <div class="info-row"><span>Room</span>${c.block_name||'—'} — ${c.room_number||'—'}</div>
+    <div class="info-row"><span>Assigned To</span>${c.assigned_name||'Pending'}</div>
+    <div class="info-row"><span>AI Confidence</span>${c.ai_confidence}%</div>
+    <div class="info-row"><span>Submitted</span>${fmt(c.created_at)}</div>
+    <div style="background:var(--bg);border-radius:8px;padding:11px;font-size:12px;color:var(--muted);margin:12px 0">${c.description||'No description'}</div>
+    ${c.feedback ? `<div style="background:rgba(16,185,129,.1);border-radius:8px;padding:11px;font-size:12px;margin-top:8px"><strong>⭐ Feedback:</strong> ${c.feedback.rating}/5 — ${c.feedback.comments||''}</div>` : ''}
+  `;
+
+  // Action buttons based on role
+  let actions = `<button class="btn btn-outline btn-sm" onclick="closeModal('detailModal')">Close</button>`;
+  if (['warden','admin'].includes(CURRENT_USER.role) && c.status!=='resolved' && c.status!=='closed') {
+    actions += `<button class="btn btn-success btn-sm" onclick="updateStatus(${c.complaint_id},'resolved')">Mark Resolved</button>`;
+  }
+  if (CURRENT_USER.role==='student' && c.status==='resolved' && !c.feedback) {
+    actions += `<button class="btn btn-purple btn-sm" onclick="submitFeedback(${c.complaint_id})">Submit Feedback</button>`;
+  }
+  document.getElementById('detailActions').innerHTML = actions;
+  openModal('detailModal');
+}
+
+async function updateStatus(id, status) {
+  const res = await api('/api/complaints/detail.php?id='+id,'PUT',{status});
+  if (res.status==='success') { closeModal('detailModal'); loadComplaints(); showToast('Status updated to '+status); }
+  else showToast(res.message,true);
+}
+
+async function submitFeedback(cid) {
+  const rating = prompt('Rate the resolution 1–5:');
+  if (!rating || rating < 1 || rating > 5) return;
+  const comments = prompt('Any comments?') || '';
+  const res = await api('/api/feedback.php','POST',{complaint_id:cid,rating:parseInt(rating),comments});
+  if (res.status==='success') { closeModal('detailModal'); showToast('Thank you for your feedback!'); }
+  else showToast(res.message,true);
+}
+
+// ── AI Preview ──────────────────────
+function scheduleAI() {
+  clearTimeout(aiTimer);
+  aiTimer = setTimeout(runAI, 600);
+}
+
+async function runAI() {
+  const title = document.getElementById('cTitle').value.trim();
+  const desc  = document.getElementById('cDesc').value.trim();
+  if ((title+desc).length < 8) { document.getElementById('aiResult').style.display='none'; return; }
+
+  const res = await api('/api/complaints/ai_preview.php','POST',{title,description:desc});
+  if (res.status==='success') {
+    document.getElementById('aiCat').textContent  = res.data.category;
+    document.getElementById('aiPri').textContent  = res.data.priority;
+    document.getElementById('aiConf').textContent = res.data.confidence + '%';
+    document.getElementById('aiResult').style.display = 'block';
+  }
+}
+
+async function submitComplaint() {
+  const title  = document.getElementById('cTitle').value.trim();
+  const desc   = document.getElementById('cDesc').value.trim();
+  const roomId = document.getElementById('cRoom').value;
+  if (!title) { showToast('Title is required',true); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.textContent='Submitting…'; btn.disabled=true;
+  const res = await api('/api/complaints/index.php','POST',{title,description:desc,room_id:roomId||null});
+  btn.textContent='Submit Complaint →'; btn.disabled=false;
+
+  if (res.status==='success') {
+    document.getElementById('cTitle').value='';
+    document.getElementById('cDesc').value='';
+    document.getElementById('aiResult').style.display='none';
+    loadComplaints();
+    showToast(`Complaint #${res.data.complaint_id} submitted! Category: ${res.data.category}, Priority: ${res.data.priority}`);
+  } else showToast(res.message,true);
+}
+
+// ── Room select populate ─────────────
+async function loadRoomSelect() {
+  const res = await api('/api/rooms/index.php?status=available');
+  if (res.status!=='success') return;
+  const sel = document.getElementById('cRoom');
+  sel.innerHTML = '<option value="">-- Select Room --</option>' +
+    res.data.map(r=>`<option value="${r.room_id}">Block ${r.block_name} — Room ${r.room_number} (${r.type})</option>`).join('');
+
+  const asel = document.getElementById('allocRoom');
+  if (asel) asel.innerHTML = sel.innerHTML;
+  const arsel = document.getElementById('assetRoom');
+  if (arsel) {
+    const all = await api('/api/rooms/index.php');
+    if (all.status==='success') arsel.innerHTML = all.data.map(r=>`<option value="${r.room_id}">Block ${r.block_name} — Room ${r.room_number}</option>`).join('');
+  }
+}
+
+// ══════════════════════════════════════
+//  ROOMS
+// ══════════════════════════════════════
+async function loadRooms() {
+  const res = await api('/api/rooms/index.php');
+  if (res.status!=='success') return;
+  const rooms = res.data;
+
+  const avail = rooms.filter(r=>r.status==='available').length;
+  const occ   = rooms.filter(r=>r.status==='occupied').length;
+  const maint = rooms.filter(r=>r.status==='under_maintenance').length;
+  document.getElementById('r-avail').textContent = avail;
+  document.getElementById('r-occ').textContent   = occ;
+  document.getElementById('r-maint').textContent = maint;
+  document.getElementById('r-total').textContent = rooms.length;
+
+  document.getElementById('roomGrid').innerHTML = rooms.map(r=>`
+    <div class="room-tile ${r.status}" onclick="showToast('Room ${r.room_number}: ${r.status}')">
+      <div class="room-no">${r.room_number}</div>
+      <div class="room-type">${r.type}</div>
+      <div class="room-occ">${r.current_occupancy}/${r.capacity}</div>
+    </div>`).join('');
+
+  // Occupancy chart
+  const blockData = {};
+  rooms.forEach(r=>{ if(!blockData[r.block_name]) blockData[r.block_name]={occ:0,avail:0}; blockData[r.block_name].occ+=r.current_occupancy; blockData[r.block_name].avail+=r.capacity-r.current_occupancy; });
+  const labels = Object.keys(blockData);
+  renderChart('occupancyChart','bar',{
+    labels, datasets:[
+      {label:'Occupied',data:labels.map(l=>blockData[l].occ),backgroundColor:'rgba(239,68,68,.7)',borderRadius:4},
+      {label:'Available',data:labels.map(l=>blockData[l].avail),backgroundColor:'rgba(16,185,129,.7)',borderRadius:4}
+    ]
+  },{scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'rgba(255,255,255,.05)'}}}});
+}
+
+async function allocateRoom() {
+  const roll = document.getElementById('allocRoll').value.trim();
+  const room = document.getElementById('allocRoom').value;
+  if (!roll || !room) { showToast('Fill in roll number and room',true); return; }
+  const res = await api('/api/rooms/index.php','POST',{roll_no:roll,room_id:parseInt(room)});
+  if (res.status==='success') { loadRooms(); loadRoomSelect(); showToast('Room allocated successfully!'); }
+  else showToast(res.message,true);
+}
+
+// ══════════════════════════════════════
+//  MAINTENANCE
+// ══════════════════════════════════════
+async function loadTasks() {
+  document.getElementById('tasksBody').innerHTML = '<div class="loading">Loading…</div>';
+  const status = document.getElementById('fTaskStatus').value;
+  const res = await api('/api/maintenance/index.php'+(status?'?status='+status:''));
+  if (res.status!=='success') return;
+  const tasks = res.data;
+
+  const counts = {open:0,in_progress:0,completed:0,cancelled:0,assigned:0};
+  tasks.forEach(t=>{ counts[t.status]=(counts[t.status]||0)+1; });
+  document.getElementById('m-open').textContent   = (counts.open||0)+(counts.assigned||0);
+  document.getElementById('m-inprog').textContent = counts.in_progress||0;
+  document.getElementById('m-done').textContent   = counts.completed||0;
+  document.getElementById('m-cancel').textContent = counts.cancelled||0;
+
+  document.getElementById('tasksBody').innerHTML = `<table>
+    <thead><tr><th>Task</th><th>Complaint</th><th>Category</th><th>Priority</th><th>Assigned To</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${tasks.map(t=>`<tr>
+      <td><span class="tag">#${t.task_id}</span></td>
+      <td><span class="tag">#${t.complaint_id}</span> ${t.title?.slice(0,20)||''}…</td>
+      <td>${t.category}</td><td>${badge(t.priority)}</td>
+      <td>${t.assigned_name||'Unassigned'}</td>
+      <td style="font-family:'Space Mono',monospace;font-size:10px">${fmt(t.expected_completion)}</td>
+      <td>${badge(t.status)}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="openUpdateTask(${t.task_id},this)">Update</button></td>
+    </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">No tasks found</td></tr>'}
+    </tbody></table>`;
+}
+
+function openUpdateTask(id) {
+  document.getElementById('taskUpdateId').value = id;
+  document.getElementById('taskRemarks').value  = '';
+  openModal('updateTaskModal');
+}
+
+async function doUpdateTask() {
+  const id     = document.getElementById('taskUpdateId').value;
+  const status = document.getElementById('taskNewStatus').value;
+  const remarks= document.getElementById('taskRemarks').value;
+  const res = await api('/api/maintenance/index.php?id='+id,'PUT',{status,remarks});
+  if (res.status==='success') { closeModal('updateTaskModal'); loadTasks(); showToast('Task updated!'); }
+  else showToast(res.message,true);
+}
+
+// ══════════════════════════════════════
+//  ADMIN DASHBOARD
+// ══════════════════════════════════════
+async function loadAdminDash() {
+  const res = await api('/api/admin/dashboard.php');
+  if (res.status!=='success') return;
+  const d = res.data;
+
+  document.getElementById('a-total').textContent   = d.total_complaints;
+  document.getElementById('a-resolved').textContent = d.resolved;
+  document.getElementById('a-avg').textContent      = d.avg_resolution_hours;
+  document.getElementById('a-occ').textContent      = d.total_rooms ? Math.round(d.occupied_rooms/d.total_rooms*100)+'%' : '—';
+
+  // SLA Panel
+  document.getElementById('slaPanel').innerHTML = d.sla_breaches?.map(s=>
+    `<div class="alert-banner">🚨 SLA BREACH: #${s.complaint_id} "${s.title}" (${s.priority}) — open for <strong>${s.hours_open}h</strong></div>`
+  ).join('') || '';
+
+  // Charts
+  const colors = ['#00d4ff','#7c3aed','#10b981','#f59e0b','#ef4444','#06b6d4','#8b5cf6'];
+  if (d.category_distribution?.length) {
+    renderChart('catChart','doughnut',{
+      labels: d.category_distribution.map(c=>c.category),
+      datasets:[{data:d.category_distribution.map(c=>c.cnt),backgroundColor:colors,borderWidth:0}]
+    },{plugins:{legend:{position:'right',labels:{boxWidth:9,padding:10}}},cutout:'65%'});
+  }
+
+  if (d.weekly_volume?.length) {
+    renderChart('volChart','bar',{
+      labels: d.weekly_volume.map(w=>'Wk '+String(w.wk).slice(-2)),
+      datasets:[{label:'Complaints',data:d.weekly_volume.map(w=>w.cnt),backgroundColor:'rgba(0,212,255,.7)',borderRadius:4}]
+    },{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,.05)'}}}});
+  }
+
+  if (d.resolution_trend?.length) {
+    renderChart('resChart','line',{
+      labels: d.resolution_trend.map(w=>'Wk '+String(w.wk).slice(-2)),
+      datasets:[{label:'Avg Days',data:d.resolution_trend.map(w=>w.avg_days),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.1)',fill:true,tension:.4,pointRadius:3}]
+    },{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(255,255,255,.05)'}}}});
+  }
+
+  if (d.task_status?.length) {
+    renderChart('taskChart','doughnut',{
+      labels: d.task_status.map(t=>t.status),
+      datasets:[{data:d.task_status.map(t=>t.cnt),backgroundColor:['#ef4444','#7c3aed','#f59e0b','#10b981','#64748b'],borderWidth:0}]
+    },{plugins:{legend:{position:'right',labels:{boxWidth:9,padding:10}}},cutout:'65%'});
+  }
+}
+
+function renderChart(id, type, data, opts={}) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (charts[id]) { charts[id].destroy(); }
+  Chart.defaults.color='#64748b'; Chart.defaults.font.family="'Space Mono',monospace"; Chart.defaults.font.size=10;
+  charts[id] = new Chart(canvas, {type, data, options:{responsive:true,...opts}});
+}
+
+// ══════════════════════════════════════
+//  ASSETS
+// ══════════════════════════════════════
+async function loadAssets() {
+  const cond = document.getElementById('fAssetCond').value;
+  const res  = await api('/api/assets/index.php'+(cond?'?condition='+cond:''));
+  if (res.status!=='success') return;
+  document.getElementById('assetsBody').innerHTML = `<table>
+    <thead><tr><th>Asset ID</th><th>Name</th><th>Category</th><th>Room</th><th>Condition</th><th>Last Verified</th><th>Action</th></tr></thead>
+    <tbody>${res.data.map(a=>`<tr>
+      <td><span class="tag">${a.asset_tag}</span></td>
+      <td>${a.asset_name}</td><td>${a.category}</td>
+      <td>Block ${a.block_name||'?'} — ${a.room_number||'Common'}</td>
+      <td>${badge(a.asset_condition)}</td>
+      <td style="font-family:'Space Mono',monospace;font-size:10px">${fmt(a.last_verified)}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="markAsset(${a.asset_id},'good')">✓ Good</button></td>
+    </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No assets</td></tr>'}
+    </tbody></table>`;
+}
+
+async function addAsset() {
+  const b = {asset_name:document.getElementById('assetName').value,category:document.getElementById('assetCat').value,room_id:document.getElementById('assetRoom').value,condition:document.getElementById('assetCond').value};
+  if (!b.asset_name) { showToast('Asset name required',true); return; }
+  const res = await api('/api/assets/index.php','POST',b);
+  if (res.status==='success') { closeModal('addAssetModal'); loadAssets(); showToast('Asset '+res.data.asset_tag+' added!'); }
+  else showToast(res.message,true);
+}
+
+async function markAsset(id, cond) {
+  const res = await api('/api/assets/index.php?id='+id,'PUT',{condition:cond});
+  if (res.status==='success') { loadAssets(); showToast('Asset condition updated'); }
+  else showToast(res.message,true);
+}
+
+// ══════════════════════════════════════
+//  USERS
+// ══════════════════════════════════════
+async function loadUsers() {
+  const res = await api('/api/admin/users.php');
+  if (res.status!=='success') return;
+  document.getElementById('usersBody').innerHTML = `<table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Block</th><th>Roll No.</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${res.data.map(u=>`<tr>
+      <td><strong>${u.name}</strong></td>
+      <td style="font-size:11px">${u.email}</td>
+      <td>${badge(u.role==='admin'?'critical':u.role==='warden'?'high':u.role==='maintenance'?'medium':'low')}</td>
+      <td>${u.hostel_block||'—'}</td>
+      <td style="font-family:'Space Mono',monospace;font-size:10px">${u.roll_no||'—'}</td>
+      <td>${badge(u.is_active?'available':'occupied')}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="toggleUser(${u.user_id},${u.is_active?0:1})">${u.is_active?'Deactivate':'Activate'}</button></td>
+    </tr>`).join('')}
+    </tbody></table>`;
+}
+
+async function addUser() {
+  const b = {name:document.getElementById('uName').value,email:document.getElementById('uEmail').value,password:document.getElementById('uPass').value,role:document.getElementById('uRole').value};
+  if (!b.name||!b.email||!b.password) { showToast('All fields required',true); return; }
+  const res = await api('/api/admin/users.php','POST',b);
+  if (res.status==='success') { closeModal('addUserModal'); loadUsers(); showToast('User created!'); }
+  else showToast(res.message,true);
+}
+
+async function toggleUser(id, active) {
+  const res = await api('/api/admin/users.php?id='+id,'PUT',{is_active:active});
+  if (res.status==='success') { loadUsers(); showToast('User status updated'); }
+  else showToast(res.message,true);
+}
+
+// ══════════════════════════════════════
+//  CHATBOT
+// ══════════════════════════════════════
+function toggleChat() { document.getElementById('chatWindow').classList.toggle('open'); }
+
+function qr(text) { document.getElementById('chatInput').value=text; sendChat(); }
+
+async function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const q   = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  addMsg(q,'user');
+
+  const btn = document.getElementById('chatSendBtn');
+  btn.disabled=true; btn.textContent='…';
+
+  const res = await api('/api/chatbot/index.php','POST',{query:q});
+  btn.disabled=false; btn.textContent='↑';
+
+  if (res.status==='success') addMsg(res.data.reply,'bot');
+  else addMsg("Sorry, I couldn't process that. Please try again.",'bot');
+}
+
+function addMsg(text, type) {
+  const msgs = document.getElementById('chatMessages');
+  const now  = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const div  = document.createElement('div');
+  div.className = 'chat-msg '+type;
+  div.innerHTML = text + `<div class="msg-time">${now}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+document.getElementById('chatInput').addEventListener('keydown', e => { if(e.key==='Enter') sendChat(); });
+</script>
+</body>
+</html>
